@@ -35,8 +35,10 @@ public function store(Request $request)
 
     public function update(Request $request, Post $post)
     {
+        abort_if($post->user_id !== $request->user()->id, 403, 'Forbidden.');
+
         $data = $request->validate([
-            'title' => 'string',
+            'title' => 'string|max:255',
             'content' => 'string',
         ]);
 
@@ -44,8 +46,10 @@ public function store(Request $request)
         return $post;
     }
 
-    public function destroy(Post $post)
+    public function destroy(Request $request, Post $post)
     {
+        abort_if($post->user_id !== $request->user()->id, 403, 'Forbidden.');
+
         $post->delete();
         return response()->json(['message' => 'Post deleted']);
     }
